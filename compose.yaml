@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # Container 1: Web Server (Nginx + React frontend)
+  web:
+    image: nginx:latest
+    container_name: web-server
+    ports:
+      - "80:80"
+    volumes:
+      - ./frontend/dist:/usr/share/nginx/html
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app
+    networks:
+      - app-network
+
+  # Container 2: App Server (Gunicorn + Flask backend)
+  app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - backend/.env
+    container_name: app-server
+    expose:
+      - "8000"
+    environment:
+      - DATABASE_URL=mysql+mysqlconnector://root:password@db:3306/mydb
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # Container 3: Database (MySQL)
+  db:
+    image: mysql:8.0
+    container_name: database-server
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: mydb
+    volumes:
+      - db-data:/var/lib/mysql
+    expose:
+      - "3306"
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+volumes:
+  db-data:
+
+networks:
+  app-network:
+    driver: bridge
