@@ -1,16 +1,21 @@
- # Self-hosting my Portfolio Website V2 using Docker
+ # Self-hosting my Portfolio Website V2 using Kubernetes
 
-This project is meant as a learning tool in order to familiarize myself with Docker. I will be using it to self-host my portfolio website using a 3-tier architecture with Docker containers and Nginx and Gunicorn as servers.
+This project is meant as a learning tool in order to familiarize myself with Kubernetes. I will be using it to self-host my portfolio website using a 3-tier architecture with Kubernetes pods and monitoring (Prometheus + Grafana).
 
 ## Architecture
 
-- Web server: Serves a React build of my portfolio website using Nginx
-- App server: Uses Gunicorn to run Flask code
-- Database server: Uses MySQL to store information (currently just the data used by the task/habit tracker project)
+- Ingress controller
+- Frontend deployment with 3 replicas
+- Backend deployment with 1 replica
+- Database StatefulSet with 3 replicas
+- Prometheus and Grafana inside monitoring namespace
+
 
 ## Tech stack
 
-- Docker
+- Kubernetes (Minikube)
+- Docker (as driver)
+- Prometheus / Grafana
 - Nginx
 - HTML/CSS(Tailwind)/JavaScript(React)
 - Gunicorn
@@ -21,7 +26,10 @@ This project is meant as a learning tool in order to familiarize myself with Doc
 ## Getting started
 
 - Clone the repository
-- Inside /backend create a .env file based on .env.example (for the macronutrient project you will need AWS access keys for a DynamoDB database)
-- Build React frontend by going to /frontend and running "npm install" "npm run build"
-- Run "docker-compose up" in the root directory
+- Add "192.168.49.2 kubernetes-testing.com" to your hosts file. This will allow you to connect to the website with "kubernetes-testing.com", you can remove it after you are done with the project
+- Inside /k8s create a secrets.yaml file based on secrets.example.yaml (for the macronutrient project you will need AWS access keys for a DynamoDB database)
+- Start Minikube and run eval $(minikube docker-env)
+- Build images inside /backend and /frontend (docker build -t backend:latest ./backend)
+- Create monitoring namespace
+- Deploy manifests (kubectl apply -f k8s/example.yaml)
 - Access the app on "http://localhost"
